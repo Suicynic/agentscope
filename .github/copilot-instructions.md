@@ -139,13 +139,18 @@ response = await agent(Msg("user", "Hello!", "user"))
 ### 2. Tool Registration Pattern
 ```python
 from agentscope.tool import ToolResponse
+from agentscope.message import TextBlock
 
 async def my_tool(param: str) -> ToolResponse:
     """Tool description for LLM."""
     result = await some_operation(param)
     return ToolResponse(
-        status=ToolResponse.StatusCode.SUCCESS,
-        content=[{"result": result}],
+        content=[
+            TextBlock(
+                type="text",
+                text=str(result),
+            ),
+        ],
     )
 
 agent.toolkit.register_tool_function(my_tool)
@@ -203,9 +208,9 @@ agentscope.init(
 
 ### 2. Adding a New Tool
 1. Create async function with proper type hints
-2. Return `ToolResponse` with status and content
+2. Return `ToolResponse` with content blocks (TextBlock, ImageBlock, AudioBlock)
 3. Add comprehensive docstring (used by LLM)
-4. Handle errors gracefully
+4. Handle errors gracefully by returning appropriate error messages in content
 5. Register via `toolkit.register_tool_function()`
 
 ### 3. Adding a New Model
@@ -232,7 +237,7 @@ agentscope.init(
 ### Error Handling
 - Use `agentscope.exception` module for custom exceptions
 - Wrap external API calls in try-except blocks
-- Return appropriate `ToolResponse` status codes
+- Return error messages in `ToolResponse` content blocks
 - Log errors using `agentscope.logger`
 
 ### Performance Considerations
@@ -280,7 +285,7 @@ When working on AgentScope code, keep these concepts in mind:
 1. **Forgetting async/await**: All I/O operations must be async in v1.0+
 2. **Not calling super().__init__()**: Always call parent class initializer
 3. **Hardcoding model configs**: Use explicit instantiation, not configs
-4. **Ignoring tool response format**: Always return `ToolResponse`
+4. **Ignoring tool response format**: Always return `ToolResponse` with proper content blocks (TextBlock, ImageBlock, AudioBlock)
 5. **Missing type hints**: Required by mypy, necessary for maintainability
 6. **Wrong line length**: Must be ≤79 characters (black enforced)
 7. **Not handling MCP lifecycle**: Always connect/close MCP clients properly
